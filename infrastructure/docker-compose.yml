@@ -27,7 +27,7 @@ services:
 
   api:
     build:
-      context: ./backend
+      context: ../backend
     environment:
       DATABASE_URL: postgresql+psycopg://codeatlas:codeatlas@postgres:5432/codeatlas
       REDIS_URL: redis://redis:6379/0
@@ -42,7 +42,7 @@ services:
 
   worker:
     build:
-      context: ./backend
+      context: ../backend
     command: ["celery", "-A", "app.worker.celery_app", "worker", "--loglevel=INFO"]
     environment:
       DATABASE_URL: postgresql+psycopg://codeatlas:codeatlas@postgres:5432/codeatlas
@@ -56,7 +56,7 @@ services:
 
   frontend:
     build:
-      context: ./frontend
+      context: ../frontend
     ports:
       - "5173:80"
     depends_on:
