@@ -32,33 +32,60 @@ A modular monolith keeps the first release understandable and deployable:
 5. **Job infrastructure** — Redis and Celery.
 6. **AI retrieval** — graph-first and source-grounded, behind a provider abstraction.
 
-See [Architecture](docs/HLD.md), [Low-Level Design](docs/LLD.md), and [Security](docs/SECURITY.md).
+## Current implementation
+
+The foundation branch contains:
+- FastAPI application with liveness and dependency-readiness endpoints.
+- SQLAlchemy database session and initial Project model.
+- Initial Alembic migration for the projects table.
+- Celery worker and a small infrastructure smoke-test task.
+- React + TypeScript starter dashboard that checks API connectivity.
+- Docker Compose services for PostgreSQL, Redis, API, worker, and frontend.
+
+Repository indexing, graph extraction, authentication, and AI question answering are **not implemented yet**.
+
+## Run locally
+
+Requirements: Docker Desktop / Docker Engine with Docker Compose v2.20+.
+
+From the repository root:
+
+```bash
+docker compose up --build
+```
+
+Then open:
+- Frontend: http://localhost:5173
+- API docs: http://localhost:8000/docs
+- API liveness: http://localhost:8000/api/v1/health
+- API readiness (PostgreSQL + Redis): http://localhost:8000/api/v1/health/ready
+
+To create the initial database schema, run in a second terminal:
+
+```bash
+docker compose exec api alembic -c alembic.ini upgrade head
+```
+
+To run backend tests locally:
+
+```bash
+cd backend
+python -m pip install -r requirements.txt
+pytest
+```
+
+The Compose stack uses local-only development credentials. Do not expose it publicly or reuse these credentials in shared or production environments.
 
 ## Repository layout
 
 ```text
-backend/                 FastAPI application and indexing worker (planned)
-frontend/                React application (planned)
-infrastructure/          Local development infrastructure (planned)
+backend/                 FastAPI application, models, migrations, worker
+frontend/                React + TypeScript starter
+infrastructure/          Local Docker Compose stack
 docs/                    Product and engineering documentation
-examples/                Small fixture repositories (planned)
+examples/                Fixture repositories (planned)
 .github/workflows/       CI workflows (planned)
 ```
-
-The implementation will be added incrementally. Documentation describes the intended design; a component is not considered implemented until code and tests exist.
-
-## Getting started
-
-The application bootstrap is not yet available. The current working branch is `feature/project-foundation`. Follow [Development Plan](docs/DEVELOPMENT_PLAN.md) for the implementation sequence.
-
-## Engineering principles
-
-- Evidence over guesses: every extracted symbol and relationship carries provenance.
-- Explicit uncertainty: unresolved calls and dynamic framework wiring are not presented as facts.
-- Safe by default: never execute repository code during indexing.
-- Versioned indexing: publish a new graph only after a successful index.
-- Modular monolith first: introduce service boundaries only when justified.
-- Testable increments: each milestone includes fixtures, automated tests, and acceptance criteria.
 
 ## Documentation
 
